@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: qm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qm_admin
+      POSTGRES_PASSWORD: qm_admin_pwd
+      POSTGRES_DB: rees46
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    command: >
+      postgres
+      -c shared_buffers=1GB
+      -c work_mem=64MB
+      -c maintenance_work_mem=1GB
+      -c max_wal_size=8GB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qm_admin"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  pgdata:

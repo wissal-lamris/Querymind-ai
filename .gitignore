@@ -1,0 +1,15 @@
+# Données : publiées dans la Release GitHub (voir README), pas dans le dépôt
+data/
+*.csv
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+
+# Fichiers locaux
+.env
+.vscode/
