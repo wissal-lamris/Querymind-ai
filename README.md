@@ -20,7 +20,7 @@ Chaque ligne correspond à une action d'un visiteur sur un produit : date, type 
 
 ## Reconstruire la base PostgreSQL
 
-1. Cloner le dépôt : `git clone https://github.com/wissal-lamris/querymind-ai.git` puis `cd querymind-ai`
+1. Cloner le dépôt : `git clone https://github.com/wissal-lamris/Querymind-ai.git` puis `cd querymind-ai`
 2. Télécharger les deux fichiers Parquet de la Release **data-v1** dans le dossier `data/parquet/events/`
 3. Lancer PostgreSQL : `docker compose up -d`
 4. Créer l'environnement Python :
