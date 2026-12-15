@@ -13,3 +13,6 @@ __pycache__/
 # Fichiers locaux
 .env
 .vscode/
+node_modules/
+frontend/dist/
+.pytest_cache/
