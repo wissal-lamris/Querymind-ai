@@ -16,3 +16,6 @@ __pycache__/
 node_modules/
 frontend/dist/
 .pytest_cache/
+
+ml/artifacts/
+backend/access_policy.json

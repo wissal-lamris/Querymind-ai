@@ -39,7 +39,7 @@ class AskResponse(BaseModel):
 
     question: str
 
-    # success | unanswerable | error
+    # success | unanswerable | error | prediction
     status: str
 
     sql: str | None = None
@@ -51,8 +51,25 @@ class AskResponse(BaseModel):
     error: str | None = None
     attempts: list[AskAttempt] = []
 
+    # rempli quand la question est prédictive (modules B et C)
+    prediction: dict[str, Any] | None = None
+
 
 class AssistantStatus(BaseModel):
 
     ready: bool
     model: str
+
+
+# ==========================================
+# PREDICTIONS (MODULES B ET C)
+# ==========================================
+
+class SessionPredictionRequest(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    n_views: int = Field(ge=1, le=10000)
+    n_carts: int = Field(ge=0, le=1000)
+    start_hour: int = Field(ge=0, le=23)
+    start_dow: int = Field(ge=0, le=6, description="0 = lundi, 6 = dimanche")
