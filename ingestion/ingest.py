@@ -108,7 +108,7 @@ def csv_to_parquet(con: duckdb.DuckDBPyConnection, input_glob: str, parquet_dir:
 def build_star_schema(con: duckdb.DuckDBPyConnection, parquet_dir: Path, staging_dir: Path) -> list[str]:
     log("Étape 2/3 — Construction du modèle en étoile")
     staging_dir.mkdir(parents=True, exist_ok=True)
-    con.execute(f"CREATE OR REPLACE VIEW raw AS SELECT * FROM read_parquet('{sql_path(parquet_dir)}/**/*.parquet', hive_partitioning = true)")
+    create_raw_view(con, parquet_dir)
 
     def export(name: str, query: str) -> None:
         t0 = time.time()
@@ -173,6 +173,18 @@ def build_star_schema(con: duckdb.DuckDBPyConnection, parquet_dir: Path, staging
         GROUP BY user_session
     """)
 
+    return export_events(con, staging_dir)
+
+
+def create_raw_view(con: duckdb.DuckDBPyConnection, parquet_dir: Path) -> None:
+    source = f"read_parquet('{sql_path(parquet_dir)}/**/*.parquet', hive_partitioning = true)"
+    columns = {column[0] for column in con.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()}
+    # Les Parquet de la release sont à plat et n'ont pas de colonne month.
+    month = "" if "month" in columns else ", strftime(event_time, '%Y-%m') AS month"
+    con.execute(f"CREATE OR REPLACE VIEW raw AS SELECT *{month} FROM {source}")
+
+
+def export_events(con: duckdb.DuckDBPyConnection, staging_dir: Path) -> list[str]:
     # La table de faits est exportée mois par mois : un fichier par partition PostgreSQL.
     months = [r[0] for r in con.execute("SELECT DISTINCT month FROM raw ORDER BY month").fetchall()]
     for month in months:
